@@ -103,7 +103,7 @@ cp .env.example .env
 ### Step 1: Database Setup in Supabase
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open the **SQL Editor** tab.
-3. Paste the contents of [`database/schema.sql`](file:///c:/Users/udaym/OneDrive/Desktop/Disease%20Prediction%20Model/database/schema.sql) and run it. This creates:
+3. Paste the contents of [`database/schema.sql`](database/schema.sql) and run it. This creates:
    - `pgvector` extension
    - `users` table
    - `results` table
@@ -116,7 +116,6 @@ cd backend
 npm install
 ```
 
-### Step 3: Install ML Service Dependencies & Ingest Knowledge Base
 ### Step 3: Install Frontend Dependencies
 ```bash
 cd frontend
@@ -162,7 +161,7 @@ curl.exe -s -X POST http://localhost:5000/api/auth/login `
 ```
 
 ### 2. Test File Upload Flow
-Use the sample report provided at [`database/sample_lab_report.csv`](file:///c:/Users/udaym/OneDrive/Desktop/Disease%20Prediction%20Model/database/sample_lab_report.csv):
+Use the sample report provided at [`database/sample_lab_report.csv`](database/sample_lab_report.csv):
 1. In the browser, navigate to `http://localhost:5173/upload`.
 2. Drag and drop `database/sample_lab_report.csv`.
 3. Click **Analyze Report & Predict Risk**.
