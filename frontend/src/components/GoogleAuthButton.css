@@ -13,9 +13,44 @@
   justify-content: center;
 }
 
-.google-btn-inner > div {
-  display: flex;
+.google-plain-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-offset-sm);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+
+.google-plain-btn:hover:not(:disabled) {
+  background-color: var(--green-soft);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.google-plain-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.google-plain-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.google-g-svg {
+  flex-shrink: 0;
 }
 
 .google-auth-placeholder {

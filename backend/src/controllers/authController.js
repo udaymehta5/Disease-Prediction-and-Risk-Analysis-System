@@ -203,34 +203,49 @@ const getGoogleConfig = (req, res) => {
   res.status(200).json({ clientId });
 };
 
-// POST /api/auth/google (verifies Google credential and creates/logs in user)
+// POST /api/auth/google (verifies Google ID token or OAuth access token and creates/logs in user)
 const googleLogin = async (req, res, next) => {
   try {
-    const { credential } = req.body;
-    if (!credential) {
+    const { credential, accessToken } = req.body;
+    if (!credential && !accessToken) {
       return res.status(400).json({ error: 'Google credential token is required.' });
     }
 
-    const { OAuth2Client } = require('google-auth-library');
-    const clientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '';
-    const client = new OAuth2Client(clientId);
-
-    // Verify token with Google
     let payload;
-    try {
-      const ticket = await client.verifyIdToken({
-        idToken: credential,
-        audience: clientId || undefined
-      });
-      payload = ticket.getPayload();
-    } catch (verifyErr) {
-      // Fallback decode if offline or audience mismatch in local dev
-      console.warn('[Google OAuth Verify Notice]', verifyErr.message);
-      const decoded = jwt.decode(credential);
-      if (decoded && decoded.email) {
-        payload = decoded;
-      } else {
-        return res.status(401).json({ error: `Google verification failed: ${verifyErr.message}` });
+    if (accessToken) {
+      // Verify OAuth2 access token via Google's official userinfo endpoint
+      const axios = require('axios');
+      try {
+        const userInfoRes = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          timeout: 10000
+        });
+        payload = userInfoRes.data;
+      } catch (tokenErr) {
+        console.warn('[Google OAuth Access Token Error]', tokenErr.message);
+        return res.status(401).json({ error: 'Google verification failed. Please try signing in again.' });
+      }
+    } else {
+      const { OAuth2Client } = require('google-auth-library');
+      const clientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '';
+      const client = new OAuth2Client(clientId);
+
+      // Verify ID token with Google
+      try {
+        const ticket = await client.verifyIdToken({
+          idToken: credential,
+          audience: clientId || undefined
+        });
+        payload = ticket.getPayload();
+      } catch (verifyErr) {
+        // Fallback decode if offline or audience mismatch in local dev
+        console.warn('[Google OAuth Verify Notice]', verifyErr.message);
+        const decoded = jwt.decode(credential);
+        if (decoded && decoded.email) {
+          payload = decoded;
+        } else {
+          return res.status(401).json({ error: `Google verification failed: ${verifyErr.message}` });
+        }
       }
     }
 
